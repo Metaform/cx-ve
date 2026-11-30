@@ -122,12 +122,17 @@ HOST_OVERRIDES=(
 # Trace the actual work (kept off during argument parsing / help output)
 set -x
 
+# The Gateway API CRDs first, Traefik needs them when it starts or is upgraded. Their version and the Traefik chart
+# version belong together and are both pinned: Traefik 3.8 (chart 43.x) dropped the support for Gateway API 1.5 and
+# requires 1.7. With CRDs it does not support, Traefik serves no route at all and every request to the gateway is
+# answered with a 404.
+kubectl apply --server-side --force-conflicts -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml
+
 # Traefik: chart repo added idempotently (a VPS operator machine may not have it yet)
 helm repo add traefik https://traefik.github.io/charts --force-update
-helm upgrade --install --namespace traefik traefik traefik/traefik --create-namespace -f traefik-values.yaml
+helm upgrade --install --namespace traefik traefik traefik/traefik --version 43.0.0 --create-namespace -f traefik-values.yaml
 
 kubectl rollout status deployment/traefik -n traefik --timeout=120s
-kubectl apply --server-side --force-conflicts -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1/standard-install.yaml
 
 # Resolve the umbrella's dependencies (platform, catenax-profile and certo from OCI; the local app
 # charts are vendored from ../cx-onboarding-api, ../dx-onboarding-api, ../membership-hub etc.)

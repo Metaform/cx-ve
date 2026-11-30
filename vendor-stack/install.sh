@@ -158,11 +158,15 @@ kind delete cluster -n "$CLUSTER_NAME" --kubeconfig "$KUBECONFIG_FILE" || true
 kind create cluster -n "$CLUSTER_NAME" --config "$GEN_DIR/kind-config.yaml" --kubeconfig "$KUBECONFIG_FILE"
 export KUBECONFIG="$KUBECONFIG_FILE"
 
-helm upgrade --install --namespace traefik traefik traefik/traefik --create-namespace \
+# The Gateway API CRDs first, Traefik needs them when it starts. Their version and the Traefik chart version belong
+# together and are both pinned: Traefik 3.8 (chart 43.x) dropped the support for Gateway API 1.5 and requires 1.7. With
+# CRDs it does not support, Traefik serves no route at all and every request to the gateway is answered with a 404.
+kubectl apply --server-side --force-conflicts -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml
+
+helm upgrade --install --namespace traefik traefik traefik/traefik --version 43.0.0 --create-namespace \
   -f "$SCRIPT_DIR/traefik-values.yaml" \
   --set "ports.web.hostPort=${HTTP_PORT}" --set "ports.web.exposedPort=${HTTP_PORT}"
 kubectl rollout status deployment/traefik -n traefik --timeout=120s
-kubectl apply --server-side --force-conflicts -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.5.1/standard-install.yaml
 
 # CoreDNS pre-patch: the release's seed hooks dereference gateway-hostname URLs while the install
 # is still running, so this cluster's own hostnames must resolve before it starts.
