@@ -39,10 +39,11 @@ credentialDefinitions:
     holderProperty: dxSite
     jsonSchemaUrl: https://example.com/schema/dx-site-vc.json
 # Common to both: the holder attestation turning the registered properties into claims, the
-# format — VC 2.0 (validFrom/validUntil) as the examples are, enveloped in a JOSE JWT — and the
-# validity, one week.
+# format — VC 2.0 (validFrom/validUntil) as the examples are, enveloped in a JOSE JWT — with the
+# DCP profile the issuer issues it under, and the validity, one week.
 credentialAttestationId: decadex-holder-attestation-def
 credentialFormat: VC2_0_JOSE
+credentialProfile: vc20-bssl/jwt
 credentialValidity: "604800"
 
 # In-cluster endpoints of the platform the seeds run against (release namespace).
