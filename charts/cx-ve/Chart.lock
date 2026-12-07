@@ -1,7 +1,7 @@
 dependencies:
 - name: core-platform-distribution
   repository: oci://ghcr.io/eclipse-cfm/charts
-  version: 0.0.47
+  version: 0.0.48
 - name: catenax-profile
   repository: oci://ghcr.io/metaform/charts
   version: 0.0.11
@@ -23,5 +23,5 @@ dependencies:
 - name: certo
   repository: oci://ghcr.io/metaform/charts
   version: 0.0.8
-digest: sha256:5d2fb6b96c8c8d8ca777e1a5f16e80ab0e804f2b3e916f5570b1fdb9376904c8
+digest: sha256:45173d546803dde084ac7f63fcaf2604749a8843abb68dda71c375d69aac79d9
 generated: "2026-12-07T14:43:44.851883+01:00"
